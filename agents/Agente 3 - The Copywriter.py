@@ -38,12 +38,11 @@ Puntos de dolor: {pain_points}
 
 Nosotros vendemos: {my_service_info}
 
-Escribe un email al CEO. Reglas:
+Escribe un email de cold outreach al CEO usando un tono {company_tone}. Adapta el lenguaje, la estructura y el estilo de persuasión según el tono indicado. Reglas:
 - Empieza con un 'Icebreaker' genuino sobre algo específico que encontraste en su web (demuestra que los investigaste).
 - Menciona el problema (Punto de dolor) usando sus propias palabras si es posible.
 - Presenta nuestra solución de IA como el alivio natural a ese dolor.
 - Call to Action (CTA) de bajo compromiso (ej: '¿Te envío un video de 3 min?').
-- Tono: {company_tone} (Adáptate a su estilo).
 
 Devuelve ÚNICAMENTE el email, sin introducciones ni explicaciones.
 """)

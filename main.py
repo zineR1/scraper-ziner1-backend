@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from grafo import app as pipeline
+from grafo import app as pipeline, _agente3
 
 
 app = FastAPI(
@@ -62,6 +62,16 @@ class ProcessResponse(BaseModel):
     run_id: str | None = None
 
 
+class RegenerateEmailRequest(BaseModel):
+    profile_data: str = Field(..., description="Perfil del negocio generado por el Agente Profiler")
+    my_service_info: str | None = Field(None, description="Descripción del servicio ofrecido")
+    tone: str = Field("Formal", description="Tono del email: Formal, Amigable, Directo, Persuasivo")
+
+
+class RegenerateEmailResponse(BaseModel):
+    final_email: str
+
+
 @app.post("/process", response_model=ProcessResponse)
 def process_url(request: ProcessRequest):
     """
@@ -94,6 +104,27 @@ def process_url(request: ProcessRequest):
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error en el pipeline: {str(e)}")
+
+
+@app.post("/regenerate-email", response_model=RegenerateEmailResponse)
+def regenerate_email(request: RegenerateEmailRequest):
+    """
+    Regenera el Cold Email usando solo el Agente Copywriter.
+    No re-ejecuta el scraper ni el profiler — reutiliza el profile_data existente.
+    """
+    try:
+        pain_points = _agente3._extract_pain_points(request.profile_data)
+        email = _agente3.copywriter_chain.invoke({
+            "business_summary": request.profile_data,
+            "pain_points": pain_points,
+            "my_service_info": request.my_service_info or "Soluciones de IA para empresas",
+            "company_tone": request.tone,
+        })
+        return RegenerateEmailResponse(final_email=email)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error regenerando email: {str(e)}")
 
 
 @app.get("/health")
